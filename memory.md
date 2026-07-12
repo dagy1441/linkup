@@ -644,16 +644,18 @@ Tests follow the same package layout. `excludeFilters` regex in `@WebMvcTest` wa
 
 **All 64 tests still pass · Spring Modulith verify GREEN.**
 
-### Outstanding minor items (deferred)
+### Outstanding minor items — ✅ ALL RESOLVED (review pass 2026-07-12)
 
-Tracked from audit report, not blocking Phase D:
+All six deferred items from the audit report are now closed:
 
-- Empty scaffold packages (`infrastructure/{docker,gitlab,...}/`, `feature/activity/presentation/`) — pure noise, can be deleted
-- `spring-boot-starter-mail` and `spring.cache.type: redis` declared but unused — remove until needed
-- DRY: JWT claim-path traversal duplicated between `JwtAuthConverter` and `UserProvisioningService` — extract helper in `core.security`
-- `@SuppressWarnings("unchecked")` on `UserProvisioningService.extractRealmRoles` is misplaced (no unchecked cast in body)
-- `PageResponse` could carry `hasNext`/`hasPrevious`
-- Redundant `@EnableConfigurationProperties(JwtProperties.class)` in `SecurityConfig` (covered by `@ConfigurationPropertiesScan`)
+- ✅ Empty scaffold packages deleted (earlier pass)
+- ✅ `spring-boot-starter-mail` + `-mail-test` removed from pom (no mail code/config anywhere; back with the `notification` module). `spring.cache.type: redis` was already gone.
+- ✅ DRY: role extraction unified in `core.security.JwtRoleExtractor` (`@NamedInterface("security")`). Fixes a real divergence: `UserProvisioningService` hardcoded `realm_access.roles` while `JwtAuthConverter` honoured `linkup.security.jwt.role-claim` — persisted roles and authorities could silently disagree under a custom claim path.
+- ✅ Misplaced `@SuppressWarnings("unchecked")` removed (was on `JwtAuthConverter.extractRoles`)
+- ✅ `PageResponse` carries `hasNext`/`hasPrevious` (earlier pass)
+- ✅ Redundant `@EnableConfigurationProperties` removed (earlier pass)
+
+Also in the same review pass: `ActivityQueryService.resolvePageable(page, size, sort)` now shared by `listPublishedUpcoming` and `listMine` (was duplicated), and the CLAUDE.md exposure table updated (`core` → `audit`, `exception`, `idempotency`, `security`).
 
 ---
 

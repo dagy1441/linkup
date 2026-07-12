@@ -1,5 +1,7 @@
 package com.siide.linkup.feature.auth.application;
 
+import com.siide.linkup.core.security.JwtProperties;
+import com.siide.linkup.core.security.JwtRoleExtractor;
 import com.siide.linkup.feature.auth.domain.UserRepository;
 import com.siide.linkup.feature.auth.domain.event.UserProvisionedEvent;
 import com.siide.linkup.feature.auth.domain.model.User;
@@ -33,7 +35,8 @@ class UserProvisioningServiceTest {
     void setUp() {
         repository = mock(UserRepository.class);
         publisher = mock(ApplicationEventPublisher.class);
-        service = new UserProvisioningService(repository, publisher);
+        service = new UserProvisioningService(repository, publisher,
+                new JwtRoleExtractor(new JwtProperties("realm_access.roles")));
         when(repository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
