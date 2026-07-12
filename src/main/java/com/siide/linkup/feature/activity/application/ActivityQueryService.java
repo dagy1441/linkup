@@ -34,7 +34,7 @@ public class ActivityQueryService {
     }
 
     public Page<Activity> listPublishedUpcoming(Optional<String> city, Integer page, Integer size) {
-        Pageable pageable = resolvePageable(page, size);
+        Pageable pageable = resolvePageable(page, size, Sort.by(Sort.Direction.ASC, "startsAt"));
         Instant now = Instant.now(clock);
         return city.filter(c -> !c.isBlank())
                 .map(c -> repository.findPublishedUpcomingByCity(c.trim().toLowerCase(), now, pageable))
@@ -47,17 +47,14 @@ public class ActivityQueryService {
      * entries, not just the publicly listed slice. Sorted by {@code startsAt DESC}.
      */
     public Page<Activity> listMine(UUID organizerId, Integer page, Integer size) {
-        int safePage = page == null || page < 0 ? 0 : page;
-        int safeSize = size == null || size <= 0 ? properties.defaultPageSize() : size;
-        safeSize = Math.min(safeSize, properties.maxPageSize());
-        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "startsAt"));
+        Pageable pageable = resolvePageable(page, size, Sort.by(Sort.Direction.DESC, "startsAt"));
         return repository.findByOrganizerId(organizerId, pageable);
     }
 
-    private Pageable resolvePageable(Integer page, Integer size) {
+    private Pageable resolvePageable(Integer page, Integer size, Sort sort) {
         int safePage = page == null || page < 0 ? 0 : page;
         int safeSize = size == null || size <= 0 ? properties.defaultPageSize() : size;
         safeSize = Math.min(safeSize, properties.maxPageSize());
-        return PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.ASC, "startsAt"));
+        return PageRequest.of(safePage, safeSize, sort);
     }
 }

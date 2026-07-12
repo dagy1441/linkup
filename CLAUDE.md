@@ -82,7 +82,7 @@ annoté `@NamedInterface("<nom>")`. Exposés aujourd'hui :
 
 | Module | Sous-packages exposés |
 |--------|----------------------|
-| `core` | `audit`, `exception` |
+| `core` | `audit`, `exception`, `idempotency`, `security` |
 | `shared` | `event`, `dto` |
 | `feature.auth` | `api` (`CurrentUserAccessor`, `UserDirectory`) |
 | `feature.activity` | `api` (`ActivitySeatService`) |

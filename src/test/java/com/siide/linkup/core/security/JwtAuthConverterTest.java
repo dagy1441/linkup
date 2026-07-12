@@ -15,7 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class JwtAuthConverterTest {
 
-    private final JwtAuthConverter converter = new JwtAuthConverter(new JwtProperties("realm_access.roles"));
+    private final JwtAuthConverter converter =
+            new JwtAuthConverter(new JwtRoleExtractor(new JwtProperties("realm_access.roles")));
 
     @Test
     void maps_realm_roles_to_prefixed_authorities() {
@@ -49,7 +50,8 @@ class JwtAuthConverterTest {
 
     @Test
     void uses_custom_role_claim_path() {
-        JwtAuthConverter custom = new JwtAuthConverter(new JwtProperties("resource_access.linkup.roles"));
+        JwtAuthConverter custom = new JwtAuthConverter(
+                new JwtRoleExtractor(new JwtProperties("resource_access.linkup.roles")));
         Jwt jwt = jwtBuilder()
                 .claim("resource_access", Map.of("linkup", Map.of("roles", List.of("admin"))))
                 .build();
